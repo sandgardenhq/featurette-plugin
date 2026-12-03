@@ -55,7 +55,8 @@ export function skillProblem(text) {
   if (fm.name !== NAME) return `frontmatter name is "${fm.name}", not "${NAME}"`
   if (!fm.description) return "frontmatter has no description"
   if (fm.description.length > 1024) return "description is over 1024 characters"
-  if (/\{\{\w+\}\}/.test(text)) return "an unrendered {{placeholder}} is left in it"
+  // The app's template placeholders (featurette web/skill.md); other {{…}} may be content.
+  if (/\{\{(origin|tools)\}\}/.test(text)) return "an unrendered {{origin}} or {{tools}} is left in it"
   if (!text.includes(MCP_URL)) return `it never names ${MCP_URL}`
   return null
 }

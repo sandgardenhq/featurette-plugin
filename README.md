@@ -28,10 +28,10 @@ secure storage and sends it only to `https://featurette.ai/mcp`.
 
 ```
 codex plugin marketplace add sandgardenhq/featurette-plugin
+codex plugin add featurette@featurette
 ```
 
-Then install `featurette` from `/plugins`, and set `FEATURETTE_API_KEY` in the environment
-Codex runs in.
+Then set `FEATURETTE_API_KEY` in the environment Codex runs in.
 
 ### Cursor
 

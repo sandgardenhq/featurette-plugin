@@ -1,8 +1,8 @@
 import assert from "node:assert/strict"
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { test } from "node:test"
+import { after, test } from "node:test"
 import { fileURLToPath } from "node:url"
 import { check } from "./check.mjs"
 import { SKILL_PATH, VERSIONED, bumpPatch, readJson, skillProblem, writeJson } from "./plugin.mjs"
@@ -10,9 +10,15 @@ import { syncSkill } from "./sync-skill.mjs"
 
 const REPO = fileURLToPath(new URL("..", import.meta.url))
 
+const dirs = []
+after(() => {
+  for (const dir of dirs) rmSync(dir, { recursive: true, force: true })
+})
+
 /** A scratch copy of the repo's published files. */
 function scratch() {
   const dir = mkdtempSync(join(tmpdir(), "featurette-plugin-"))
+  dirs.push(dir)
   for (const sub of [".claude-plugin", ".cursor-plugin", ".agents", "plugins"]) {
     cpSync(join(REPO, sub), join(dir, sub), { recursive: true })
   }
@@ -91,4 +97,6 @@ test("skillProblem accepts the live shape and names what is wrong otherwise", ()
   assert.equal(skillProblem(ok), null)
   assert.match(skillProblem(ok.replace("description: Videos.\n", "")), /no description/)
   assert.match(skillProblem(ok.replace("https://featurette.ai/mcp", "")), /never names/)
+  assert.match(skillProblem(`${ok}{{origin}}/api-keys\n`), /unrendered/)
+  assert.equal(skillProblem(`${ok}Greet {{first_name}} in the intro.\n`), null)
 })
