@@ -1,0 +1,45 @@
+name: Sync skill
+# The skill is rendered by the featurette app from its tool table and served at
+# https://featurette.ai/skill.md. Once a day this copies it into the plugin; a
+# change is committed to main with the plugin's version bumped in every
+# manifest, so installed copies are offered the update.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-skill
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+      - id: sync
+        run: node scripts/sync-skill.mjs
+      # The same checks as check.yml, on what is about to be committed. A push
+      # by this workflow's token does not start check.yml.
+      - if: steps.sync.outputs.changed == 'true'
+        run: |
+          node --test scripts/
+          node scripts/check.mjs
+          npx -y @anthropic-ai/claude-code@2.1.335 plugin validate .
+          npx -y @anthropic-ai/claude-code@2.1.335 plugin validate plugins/featurette --strict
+      - if: steps.sync.outputs.changed == 'true'
+        env:
+          VERSION: ${{ steps.sync.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A plugins .claude-plugin .cursor-plugin
+          git commit -m "Sync the skill from featurette.ai (v${VERSION})"
+          git push origin HEAD:main

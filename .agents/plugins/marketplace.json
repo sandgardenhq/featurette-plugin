@@ -1,0 +1,20 @@
+{
+  "name": "featurette",
+  "interface": {
+    "displayName": "Featurette"
+  },
+  "plugins": [
+    {
+      "name": "featurette",
+      "source": {
+        "source": "local",
+        "path": "./plugins/featurette"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
