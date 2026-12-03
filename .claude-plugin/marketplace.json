@@ -1,0 +1,18 @@
+{
+  "name": "featurette",
+  "owner": {
+    "name": "Sandgarden, Inc.",
+    "email": "support@sandgarden.com"
+  },
+  "metadata": {
+    "description": "Featurette's plugin for Claude Code: make guide videos of any website through Featurette's MCP server."
+  },
+  "plugins": [
+    {
+      "name": "featurette",
+      "source": "./plugins/featurette",
+      "description": "Turn your website into videos of any kind (onboarding, support, product release, outreach), steer the director, and personalize per recipient through Featurette's MCP server.",
+      "version": "0.1.0"
+    }
+  ]
+}
