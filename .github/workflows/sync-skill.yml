@@ -38,7 +38,7 @@ jobs:
       # by this workflow's token does not start check.yml.
       - if: steps.sync.outputs.changed == 'true'
         run: |
-          node --test scripts/
+          node --test scripts/*.test.mjs
           node scripts/check.mjs
           npx -y @anthropic-ai/claude-code@2.1.335 plugin validate .
           npx -y @anthropic-ai/claude-code@2.1.335 plugin validate plugins/featurette --strict

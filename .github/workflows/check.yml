@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
-      - run: node --test scripts/
+      - run: node --test scripts/*.test.mjs
       - run: node scripts/check.mjs
       # Claude Code's own validator: the marketplace manifest, and the plugin
       # with the plugin directory's checks.
