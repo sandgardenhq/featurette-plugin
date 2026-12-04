@@ -58,8 +58,8 @@ Videos made and adjusted through the API are free and carry the Featurette water
 `watermark` on each video says whether one still does. `unlock_video` removes it for one
 credit. A video that may not match its script, music or sources any more is refused as
 `stale_render` until the director renders it again. A clean video listed without a
-`share_url` gets one from `unlock_video` again, at no cost. A later render marks the video
-again, and unlocking that render is a new credit.
+`share_url` gets one from `unlock_video` again, at no cost. Once a video is unlocked, the
+project's later renders are clean too, at no further cost.
 
 `create_variant` makes a personalized copy of the project's newest finished video for one
 recipient, from the fields given, and answers at once with the public `share_url` and its
