@@ -136,7 +136,7 @@ Input:
 
 ### `unlock_video`
 
-Re-renders one of the project's videos without the watermark for one credit, and answers with it, a new public watch link to the clean copy and its pictures (links to the marked copy keep showing it), and the org's credits left. Status running while it still renders; get_project shows watermark false once done. The same video again spends nothing.
+Re-renders one of the project's videos without the watermark, and answers with it, a new public watch link to the clean copy and its pictures (links to the marked copy keep showing it), and the org's credits left. A project's first unlock spends one credit and unlocks the whole project: its later renders are clean, and another of its videos still marked is made clean for nothing. Status running while it still renders; get_project shows watermark false once done.
 
 HTTP: `POST /api/v1/projects/:project_id/unlock`, the other fields as the JSON body.
 
