@@ -1,7 +1,7 @@
 // The repo's own consistency checks (CI, and the sync before it commits):
 // one name, one version and one description across every manifest, every MCP
-// config on Featurette's server, and a publishable skill. Prints each problem
-// and exits 1 when there is any.
+// config on Featurette's server (Claude's with no header), and a publishable
+// skill. Prints each problem and exits 1 when there is any.
 
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -10,6 +10,7 @@ import {
   MCP_CONFIGS,
   MCP_URL,
   NAME,
+  PLUGIN_DIR,
   SKILL_PATH,
   VERSIONED,
   readJson,
@@ -38,6 +39,13 @@ export function check(root) {
     const servers = readJson(root, file).mcpServers ?? {}
     const url = servers[NAME]?.url
     if (url !== MCP_URL) problems.push(`${file}: ${NAME} server url is ${JSON.stringify(url)}`)
+  }
+
+  // Claude Code and claude.ai sign in to the server with OAuth, and every installer receives
+  // this file, so it carries no credential.
+  const claude = `${PLUGIN_DIR}/.mcp.json`
+  if (readJson(root, claude).mcpServers?.[NAME]?.headers) {
+    problems.push(`${claude}: ${NAME} server carries headers`)
   }
 
   const skill = skillProblem(readFileSync(join(root, SKILL_PATH), "utf8"))

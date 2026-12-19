@@ -6,11 +6,15 @@ share, and personalize per recipient. This plugin gives Claude Code, Codex and C
 Featurette skill (how to brief, follow, and adjust a video) and connects them to Featurette's
 MCP server.
 
-## Get an API key
+## Connecting
 
-Sign in at [featurette.ai](https://featurette.ai) and create a key on
-[featurette.ai/api-keys](https://featurette.ai/api-keys). The plugin sends it as the Bearer
-credential to `https://featurette.ai/mcp`.
+Claude Code signs in to Featurette with OAuth: you sign in on featurette.ai and press Allow,
+with no key to copy. Claude Code then acts as you, in your org, until you disconnect it on
+[featurette.ai/account/connected-apps](https://featurette.ai/account/connected-apps).
+
+Codex and Cursor send an API key instead: sign in at [featurette.ai](https://featurette.ai)
+and create one on [featurette.ai/api-keys](https://featurette.ai/api-keys). The plugin sends
+it as the Bearer credential to `https://featurette.ai/mcp`.
 
 ## Install
 
@@ -21,8 +25,7 @@ credential to `https://featurette.ai/mcp`.
 /plugin install featurette@featurette
 ```
 
-Then set the API key with `/plugin configure featurette@featurette`. Claude Code keeps it in
-secure storage and sends it only to `https://featurette.ai/mcp`.
+Then run `/mcp`, pick `featurette` and sign in in the browser that opens.
 
 ### Codex
 
@@ -44,7 +47,8 @@ runs in.
 - `plugins/featurette/skills/featurette/SKILL.md`: the skill, a daily copy of
   [featurette.ai/skill.md](https://featurette.ai/skill.md), which the Featurette app renders
   from the tools its MCP server registers.
-- `plugins/featurette/.mcp.json` (and the Codex and Cursor variants): the MCP server.
+- `plugins/featurette/.mcp.json`: the MCP server's URL alone, no credential (Claude signs in
+  with OAuth); `.mcp-codex.json` and `.mcp-cursor.json`: the same URL with the API key.
 
 ## Support
 
