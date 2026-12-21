@@ -87,6 +87,15 @@ test("check names an MCP config pointed somewhere else", () => {
   assert.match(check(root).join("\n"), /\.mcp-cursor\.json: featurette server url/)
 })
 
+test("check names a Claude MCP config that carries a header", () => {
+  const root = scratch()
+  const file = "plugins/featurette/.mcp.json"
+  const json = readJson(root, file)
+  json.mcpServers.featurette.headers = { Authorization: "Bearer ${user_config.api_key}" }
+  writeJson(root, file, json)
+  assert.match(check(root).join("\n"), /\.mcp\.json: featurette server carries headers/)
+})
+
 test("bumpPatch carries past 9 and refuses a non-semver version", () => {
   assert.equal(bumpPatch("0.1.9"), "0.1.10")
   assert.throws(() => bumpPatch("0.1"), /major\.minor\.patch/)
