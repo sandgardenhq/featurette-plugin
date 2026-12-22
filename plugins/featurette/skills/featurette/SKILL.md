@@ -1,6 +1,6 @@
 ---
 name: featurette
-description: Make a guide video of any website, steer its director, and personalize it per recipient, through Featurette's MCP server or HTTP API with an API key.
+description: Make a guide video of any website, steer its director, and personalize it per recipient, through Featurette's MCP server or HTTP API.
 ---
 
 # Featurette
@@ -13,11 +13,20 @@ answered as a public watch link the moment it is requested.
 
 ## Connecting
 
-Both connections take an API key, minted on the API keys page (https://featurette.ai/api-keys) by a
-member of the org. The key is the org's identity: every project, job and video it touches is
-the org's, and every credit it spends is the org's.
+**MCP** — `https://featurette.ai/mcp`, Streamable HTTP. A client given only the URL signs in with OAuth:
+a member of the org signs in and allows the app, and the app then acts as that member, in
+their org. The member's Connected apps page (https://featurette.ai/account/connected-apps) lists it and
+disconnects it.
 
-**MCP** — `https://featurette.ai/mcp`, Streamable HTTP, the key as the Bearer credential:
+```
+claude mcp add --transport http featurette https://featurette.ai/mcp
+```
+
+In Claude Code, `/mcp` signs in. In claude.ai, a custom connector with the URL above.
+
+An API key, minted on the API keys page (https://featurette.ai/account/api-keys) by a member of the org, is the
+other credential, sent as the Bearer in place of signing in. The key is the org's identity:
+every project, job and video it touches is the org's, and every credit it spends is the org's.
 
 ```
 claude mcp add --transport http featurette https://featurette.ai/mcp --header "Authorization: Bearer <key>"
@@ -26,7 +35,8 @@ claude mcp add --transport http featurette https://featurette.ai/mcp --header "A
 In claude.ai, a custom connector with the URL above, **No sign-in**, and the request header
 `Authorization` = `Bearer <key>`.
 
-**HTTP** — `https://featurette.ai/api/v1`, JSON in and out, the same header:
+**HTTP** — `https://featurette.ai/api/v1`, JSON in and out, the same header, with a key or an access
+token issued for `https://featurette.ai/api/v1`:
 
 ```
 curl -H "Authorization: Bearer <key>" https://featurette.ai/api/v1/projects
@@ -43,6 +53,8 @@ answers the same job instead of starting another run.
 `get_job` and `get_project` carry `status` (`queued`, `running`, `done` or `failed` for a
 job; `idle`, `running` or `awaiting_user` for a project's director) and `message`, the last
 thing the director said — what it is doing, what it showed, or a question it is waiting on.
+Every project names its `owner`: `{user_id, name, email}`, `name` being `""` when they have
+given none, or `null` on an old project with no owner on record.
 
 `adjust_video` is a line to the director in the project's conversation: a change to the
 script, the voice, the pace or a scene, or the answer to its question. It queues behind any
@@ -79,15 +91,16 @@ next one opens, and over HTTP `Retry-After` gives it in seconds).
 
 ### `list_projects`
 
-The org's projects: id, name, the site's URL, the agent's state and the last thing the director said.
+The org's projects: id, name, the site's URL, the owner, the agent's state and the last thing the director said.
 
-HTTP: `GET /api/v1/projects`.
+HTTP: `GET /api/v1/projects`, the input as query parameters.
 
-No input.
+Input:
+  - `filter` ("mine", optional) — only the projects of the member the credential acts as (the key's creator, or the member who allowed the app)
 
 ### `get_project`
 
-One project with its rendered videos (file, thumbnail, gif, the public link when shared), its state and the last thing the director said.
+One project with its owner, its rendered videos (file, thumbnail, gif, the public link when shared), its state and the last thing the director said.
 
 HTTP: `GET /api/v1/projects/:project_id`.
 
